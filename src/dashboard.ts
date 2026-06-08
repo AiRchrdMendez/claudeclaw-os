@@ -610,6 +610,15 @@ export function buildDashboardApp(botApi?: Api<RawApi>): Hono {
       const denied = requireToken(c); if (denied) return denied;
       return c.html(getDashboardHtml(DASHBOARD_TOKEN, chatId, WARROOM_ENABLED));
     }
+    // Inject token into URL so the SPA can bootstrap its API auth on
+    // direct browser access. Without this, the SPA has no token and
+    // every /api call returns 401.
+    const existingToken = c.req.query('token');
+    if (!existingToken) {
+      const q = new URLSearchParams({ token: DASHBOARD_TOKEN });
+      if (chatId) q.set('chatId', chatId);
+      return c.redirect('/?' + q.toString());
+    }
     // SPA shell. Read fresh on each request so dev rebuilds appear
     // without restart. The frontend reads ?token= and ?chatId= from
     // window.location, falling back to sessionStorage. Serving this
