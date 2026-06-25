@@ -1,6 +1,9 @@
 # Dependencies
 node_modules/
 
+# Local toolchain (portable Node for Windows builds)
+.tools/
+
 # Build output
 dist/
 
